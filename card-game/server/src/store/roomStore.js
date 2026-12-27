@@ -1,2 +1,13 @@
-// Room id -> game. Kept in memory, so a restart erases every room.
-export const games = new Map();
+// Rooms are kept in memory, so a restart erases every room.
+import { randomBytes } from "crypto";
+import { createGame } from "../game/rules.js";
+
+const rooms = new Map();
+
+export function createRoom() {
+  const id = randomBytes(4).toString("hex");
+  rooms.set(id, createGame());
+  return id;
+}
+
+export const getRoom = (id) => rooms.get(id);

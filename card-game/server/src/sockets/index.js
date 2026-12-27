@@ -1,12 +1,12 @@
-// WebSockets: the connection stays open and both sides can send at any time.
-// This runs once for every browser that connects.
-import { addPlayer, drawCard, removePlayer, publicState } from "../game/rules.js";
-import { games } from "../store/roomStore.js";
+// WebSockets: translate messages from the browser into calls to the rules.
+import { addPlayer, drawCards, removePlayer } from "../game/rules.js";
+import { viewFor } from "../game/view.js";
+import { getRoom } from "../store/roomStore.js";
 
-// Each player gets their own view of the state, plus which seat is theirs.
+// Each player gets their own view of the state.
 function broadcast(io, game) {
   game.players.forEach((socketId, seat) => {
-    io.to(socketId).emit("state", { ...publicState(game, seat), you: seat });
+    io.to(socketId).emit("state", viewFor(game, seat));
   });
 }
 
@@ -14,23 +14,22 @@ export function setupSocketHandlers(io) {
   io.on("connection", (socket) => {
     socket.on("join", (roomId) => {
       if (socket.data.roomId) return; // already in a room
-      const game = games.get(roomId);
+      const game = getRoom(roomId);
       if (!game) return socket.emit("problem", "This room doesn't exist.");
       if (game.status !== "waiting") return socket.emit("problem", "This game is full or over.");
 
-      socket.data.roomId = roomId; // remember the room for later events
+      socket.data.roomId = roomId;
       addPlayer(game, socket.id);
       broadcast(io, game);
     });
 
-    // The browser only asks to draw. The server decides which card comes out.
     socket.on("draw", () => {
-      const game = games.get(socket.data.roomId);
-      if (game && drawCard(game, socket.id)) broadcast(io, game);
+      const game = getRoom(socket.data.roomId);
+      if (game && drawCards(game, socket.id)) broadcast(io, game);
     });
 
     socket.on("disconnect", () => {
-      const game = games.get(socket.data.roomId);
+      const game = getRoom(socket.data.roomId);
       if (!game) return;
       removePlayer(game, socket.id);
       broadcast(io, game);

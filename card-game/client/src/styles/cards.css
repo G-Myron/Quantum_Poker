@@ -1,0 +1,13 @@
+.card { display: grid; place-items: center; box-sizing: border-box; width: 3.6rem; height: 5.2rem; font-size: 1.4rem; background: #fbfaf6; color: #15171a; border-radius: .45rem; }
+.card.red { color: #c0182b; }
+.card.back { background: repeating-linear-gradient(45deg, #8c2f3d 0 4px, #75242f 4px 8px); border: 3px solid #fbfaf6; }
+.card.stack { margin: 0 auto; box-shadow: 3px 3px 0 #d8d5cc, 6px 6px 0 #b9b6ae; }
+
+/* Cards travel from the deck in the middle to a hand. */
+.hand .card { animation: deal .4s ease-out backwards; }
+.hand .card:nth-child(2) { animation-delay: .15s; --dx: -2rem; }
+.hand .card:first-child { --dx: 2rem; }
+.near .card { --dy: -10.5rem; }
+.far .card { --dy: 10.5rem; }
+@keyframes deal { from { transform: translate(var(--dx), var(--dy)); } }
+@media (prefers-reduced-motion: reduce) { .hand .card { animation: none; } }

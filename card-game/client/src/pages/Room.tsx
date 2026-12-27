@@ -1,39 +1,19 @@
+import Table from "../components/Table";
+import { statusText } from "../game/statusText";
 import { useGame } from "../hooks/useGame";
-import CardView from "../components/CardView";
-import TopPanel from "../components/TopPanel";
 
 export default function Room({ roomId }: { roomId: string }) {
   const { game, problem, draw } = useGame(roomId);
-  // Leave out the newest turn only while it is in your hand; newest first.
-  const latest = game?.draws.at(-1);
-  const hand = latest?.player === game?.you ? latest : undefined;
-  const older = game ? game.draws.filter((turn) => turn !== hand).reverse() : [];
+  const myTurn = game?.status === "playing" && game.turn === game.you;
 
   return (
-    <>
-      <TopPanel game={game} onDraw={draw} />
-
+    <main>
+      <p className="status" aria-live="polite">{problem || statusText(game)}</p>
+      <Table game={game} />
+      <button onClick={draw} disabled={!myTurn}>Draw 2 cards</button>
       {game?.status === "waiting" && (
         <p>Send your friend this link: <a href={location.href}>{location.href}</a></p>
       )}
-      <p role="alert">{problem}</p>
-
-      <ol>
-        {older.map(({ player, cards }, i) => {
-          const mine = player === game?.you;
-          return (
-            // Count from the oldest turn, so a turn keeps its key as new ones arrive.
-            <li key={older.length - i} className={`hand ${mine ? "mine" : "theirs"}`}>
-              <span className="owner">{mine ? "You" : "Friend"}</span>
-              <div className="cards">
-                {cards.map((card, j) => (
-                  <CardView key={j} card={card} />
-                ))}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </>
+    </main>
   );
 }
