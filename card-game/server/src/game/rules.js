@@ -1,5 +1,5 @@
-// The rules of the game. Nothing in this file knows about HTTP or sockets.
-import { randomInt } from "node:crypto";
+// The rules of the game.
+import { randomInt } from "crypto";
 
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 const SUITS = ["♠", "♥", "♦", "♣"];
