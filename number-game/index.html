@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Until zero</title>
+<style>
+  :root { color-scheme: light dark; --a: light-dark(#1d4ed8,#93b4ff); --b: light-dark(#a21c5b,#ff9ac6); }
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 2rem auto; padding: 0 1rem; }
+  input, button { font: inherit; padding: .5rem .75rem; }
+  input { width: 9rem; }
+  ol { list-style: none; padding: 0; font-size: 2rem; font-variant-numeric: tabular-nums; }
+  li.mine { color: var(--a); text-align: right; }
+  li.theirs { color: var(--b); }
+</style>
+</head>
+<body>
+<h1>Until zero</h1>
+<p id="status">Take turns writing whole numbers. A 0 ends the game.</p>
+<button id="create" hidden>Create game</button>
+<p id="share" hidden><button id="copy">Copy invite link</button></p>
+<ol id="moves"></ol>
+<form id="form" hidden>
+  <input id="number" type="number" step="1" required aria-label="Your number">
+  <button>Send number</button>
+</form>
+<p id="problem" role="alert"></p>
+
+<script type="module">
+import { io } from "/socket.io/socket.io.esm.min.js";
+
+const $ = (id) => document.getElementById(id);
+const roomId = location.pathname.split("/")[2];
+
+if (!roomId) {
+  $("create").hidden = false;
+  $("create").onclick = async () => {
+    const { id } = await (await fetch("/api/rooms", { method: "POST" })).json();
+    location.href = `/room/${id}`;
+  };
+} else {
+  const socket = io();
+  socket.on("connect", () => socket.emit("join", roomId));
+  socket.on("problem", (text) => ($("problem").textContent = text));
+  socket.on("state", render);
+
+  $("copy").onclick = () => navigator.clipboard.writeText(location.href)
+    .then(() => ($("copy").textContent = "Link copied"))
+    .catch(() => ($("problem").textContent = "Copy the link from the address bar."));
+
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    socket.emit("move", Number($("number").value));
+    $("number").value = "";
+  };
+}
+
+// The page only draws what the server says.
+function render(s) {
+  const myTurn = s.status === "playing" && s.turn === s.you;
+  $("problem").textContent = "";
+  $("share").hidden = s.status !== "waiting";
+  $("form").hidden = !myTurn;
+  $("moves").replaceChildren(...s.moves.map((m) => {
+    const li = document.createElement("li");
+    li.className = m.player === s.you ? "mine" : "theirs";
+    li.textContent = m.number;
+    return li;
+  }));
+  $("status").textContent =
+    s.status === "waiting" ? "Waiting for your friend to join." :
+    s.status === "playing" ? (myTurn ? "Your turn." : "Your friend's turn.") :
+    s.endReason === "zero" ? "Game over: someone wrote 0." : "Game over: the other player left.";
+  if (myTurn) $("number").focus();
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ import random
 
 RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 SUITS = ['♠', '♥', '♦', '♣']
+HIDDEN = '??'
 
 class Card:
     def __init__(self, rank, suit):
@@ -10,6 +11,9 @@ class Card:
 
     def __repr__(self):
         return f"{self.rank}{self.suit}"
+
+    def view(self, visible=True):
+        return str(self) if visible else HIDDEN
 
 class Deck:
     def __init__(self):
@@ -71,20 +75,30 @@ class PokerGame:
         for _ in range(table_size):
             self.table.add_card(self.deck.deal())
 
+    def view_for(self, viewer=None):
+        players = {}
+        for player in self.players:
+            visible = player == viewer
+            player = [
+                card.view(visible) for card in player.cards
+            ]
+        return {
+            "viewer": viewer,
+            "table": [card.view(False) for card in self.table.cards],
+            "players": players,
+        }
+
 
 
 # Example
 game = PokerGame()
-player1 = Player("Alice")
-player2 = Player("Bober")
-player3 = Player("Carlo")
 
-game.add_player(player1)
-game.add_player(player2)
-game.add_player(player3)
+game.add_player(Player("Alice"))
+game.add_player(Player("Bober"))
+game.add_player(Player("Carlo"))
+
 game.deal_hands()
 print(f"Remaining cards: {len(game.deck)}")
-print(player1)
-print(player2)
-print(player3)
-print(game.table)
+for player in game.players:
+    print(f"[{player.name}'s view] {game.view_for(player)}")
+print(f"[Spectator view] {game.view_for()}")
