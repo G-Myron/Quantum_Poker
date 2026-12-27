@@ -26,10 +26,10 @@ app.post("/api/rooms", (req, res) => {
   res.status(201).json({ id });
 });
 
-// Send each player the state, plus which seat is theirs.
+// Each player gets their own view of the state, plus which seat is theirs.
 function broadcast(game) {
   game.players.forEach((socketId, seat) => {
-    io.to(socketId).emit("state", { ...publicState(game), you: seat });
+    io.to(socketId).emit("state", { ...publicState(game, seat), you: seat });
   });
 }
 

@@ -7,7 +7,8 @@ export type Card = {
 
 export type Seat = 0 | 1;
 
-export type Draw = { player: Seat; card: Card };
+// null = a face-down card: the server doesn't tell us what it is.
+export type Draw = { player: Seat; cards: (Card | null)[] };
 
 export type GameState = {
   status: "waiting" | "playing" | "finished";

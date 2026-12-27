@@ -1,13 +1,16 @@
 import type { Card } from "../types/game";
 
-// The face of one card. Without a card, it draws the empty slot.
-export default function CardView({ card, large }: { card?: Card; large?: boolean }) {
-  const red = card?.suit === "♥" || card?.suit === "♦";
-  const classes = ["card", large && "large", red && "red", !card && "empty"];
+type Props = {
+  card?: Card | null; // a card, null = face down, undefined = empty slot
+  large?: boolean;
+};
 
-  return (
-    <span className={classes.filter(Boolean).join(" ")}>
-      {card ? card.rank + card.suit : ""}
-    </span>
-  );
+export default function CardView({ card, large }: Props) {
+  const size = large ? "card large" : "card";
+
+  if (card === undefined) return <span className={`${size} empty`} />;
+  if (card === null) return <span className={`${size} back`} role="img" aria-label="Face-down card" />;
+
+  const red = card.suit === "♥" || card.suit === "♦";
+  return <span className={red ? `${size} red` : size}>{card.rank}{card.suit}</span>;
 }

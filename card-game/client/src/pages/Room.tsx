@@ -4,8 +4,10 @@ import TopPanel from "../components/TopPanel";
 
 export default function Room({ roomId }: { roomId: string }) {
   const { game, problem, draw } = useGame(roomId);
-  // A copy without the newest card (it is in the top panel), newest first.
-  const older = game ? game.draws.slice(0, -1).reverse() : [];
+  // Leave out the newest turn only while it is in your hand; newest first.
+  const latest = game?.draws.at(-1);
+  const hand = latest?.player === game?.you ? latest : undefined;
+  const older = game ? game.draws.filter((turn) => turn !== hand).reverse() : [];
 
   return (
     <>
@@ -17,12 +19,20 @@ export default function Room({ roomId }: { roomId: string }) {
       <p role="alert">{problem}</p>
 
       <ol>
-        {older.map(({ player, card }) => (
-          <li key={card.rank + card.suit}>
-            <CardView card={card} />
-            <span>{player === game?.you ? "You" : "Friend"}</span>
-          </li>
-        ))}
+        {older.map(({ player, cards }, i) => {
+          const mine = player === game?.you;
+          return (
+            // Count from the oldest turn, so a turn keeps its key as new ones arrive.
+            <li key={older.length - i} className={`hand ${mine ? "mine" : "theirs"}`}>
+              <span className="owner">{mine ? "You" : "Friend"}</span>
+              <div className="cards">
+                {cards.map((card, j) => (
+                  <CardView key={j} card={card} />
+                ))}
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </>
   );

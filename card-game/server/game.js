@@ -20,7 +20,7 @@ export function createGame() {
     status: "waiting",
     players: [],     // up to 2 socket ids; a player's position is their "seat"
     deck: [],        // secret: never sent to the browsers
-    draws: [],       // [{ player: seat, card }], visible to both
+    draws: [],       // [{ player: seat, cards: [card, card] }]
     turn: 0,         // seat that draws next
     endReason: null, // "ace" or "left"
   };
@@ -39,10 +39,10 @@ export function drawCard(game, playerId) {
   const seat = game.players.indexOf(playerId);
   if (game.status !== "playing" || seat !== game.turn) return false;
 
-  const card = game.deck.pop();
-  game.draws.push({ player: seat, card });
+  const cards = [game.deck.pop(), game.deck.pop()]; // two per turn
+  game.draws.push({ player: seat, cards });
 
-  if (card.rank === "A" && card.suit === "♠") {
+  if (cards.some((card) => card.rank === "A" && card.suit === "♠")) {
     game.status = "finished";
     game.endReason = "ace";
   } else {
@@ -60,7 +60,16 @@ export function removePlayer(game, playerId) {
   }
 }
 
-// What the browsers may see: no deck and no socket ids.
-export function publicState({ status, turn, draws, endReason }) {
-  return { status, turn, draws, endReason };
+// What ONE player may see. The opponent's cards are replaced by null here,
+// on the server, so they never reach that player's browser.
+export function publicState({ status, turn, draws, endReason }, seat) {
+  return {
+    status,
+    turn,
+    endReason,
+    draws: draws.map(({ player, cards }) => ({
+      player,
+      cards: player === seat ? cards : cards.map(() => null),
+    })),
+  };
 }

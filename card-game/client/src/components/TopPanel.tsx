@@ -4,20 +4,26 @@ import CardView from "./CardView";
 type Props = { game: GameState | null; onDraw: () => void };
 
 // Stays at the top of the screen while you scroll. Nothing in it moves:
-// the latest card and the button are always in the same place.
+// your hand and the button are always in the same place.
 export default function TopPanel({ game, onDraw }: Props) {
   const latest = game?.draws.at(-1);
+  const hand = latest?.player === game?.you ? latest : undefined;
   const myTurn = game?.status === "playing" && game.turn === game.you;
 
   return (
     <header>
-      <CardView card={latest?.card} large />
+      <div className={hand ? "hand mine" : "hand"}>
+        {/* Always two slots, so nothing moves. */}
+        {[0, 1].map((i) => (
+          <CardView key={i} card={hand?.cards[i]} large />
+        ))}
+      </div>
       <div>
         <p aria-live="polite">{statusText(game)}</p>
         <p className="hint">
-          {latest ? `Last card: ${latest.player === game?.you ? "you" : "your friend"}` : "No cards yet"}
+          {hand ? "Latest: your cards" : latest ? "Your hand is empty" : "No cards yet"}
         </p>
-        <button onClick={onDraw} disabled={!myTurn}>Draw a card</button>
+        <button onClick={onDraw} disabled={!myTurn}>Draw 2 cards</button>
       </div>
     </header>
   );
