@@ -1,0 +1,13 @@
+# Render Blueprint: the deployment settings, kept in the repository.
+services:
+  - type: web
+    name: card-game
+    runtime: node
+    plan: free
+    # --include=dev: Vite and TypeScript are needed to build.
+    buildCommand: cd client && npm install --include=dev && npm run build && cd ../server && npm install
+    startCommand: cd server && npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
