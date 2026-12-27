@@ -1,7 +1,0 @@
-:root { color-scheme: light dark; --a: light-dark(#1d4ed8, #93b4ff); --b: light-dark(#a21c5b, #ff9ac6); }
-body { font: 18px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 2rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
-input, button { font: inherit; padding: .5rem .75rem; }
-input { width: 9rem; }
-ol { list-style: none; padding: 0; font-size: 2rem; font-variant-numeric: tabular-nums; }
-.mine { color: var(--a); text-align: right; }
-.theirs { color: var(--b); }
