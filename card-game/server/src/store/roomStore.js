@@ -1,7 +1,7 @@
-// Rooms are kept in memory, so a restart erases every room.
 import { randomBytes } from "crypto";
 import { createGame } from "../game/rules.js";
 
+// Rooms are kept in memory, so a restart erases every room.
 const rooms = new Map();
 
 export function createRoom() {

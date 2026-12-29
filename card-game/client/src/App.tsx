@@ -1,7 +1,9 @@
 import Home from "./pages/Home";
 import Room from "./pages/Room";
 
-// Only two pages ("/" and "/room/:id"), so no router library yet.
+// TODO: Add router library when we have more than two pages.
+
+// Extract the room ID from the URL
 const roomId = location.pathname.match(/^\/room\/([^/]+)/)?.[1];
 
 export default function App() {

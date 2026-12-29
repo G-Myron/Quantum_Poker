@@ -1,8 +1,9 @@
+import { ApiRoutes } from "../api/apiRoutes";
+
 // Start page: ask the server for a new room, then go to it.
 export default function Home() {
   async function createRoom() {
-    const res = await fetch("/api/rooms", { method: "POST" });
-    if (!res.ok) return;
+    const res = await fetch(ApiRoutes.ROOMS, { method: "POST" });
     const { id } = await res.json();
     location.assign(`/room/${id}`);
   }

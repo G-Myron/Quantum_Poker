@@ -1,4 +1,3 @@
-// WebSockets: translate messages from the browser into calls to the rules.
 import { addPlayer, drawCards, removePlayer } from "../game/rules.js";
 import { viewFor } from "../game/view.js";
 import { getRoom } from "../store/roomStore.js";

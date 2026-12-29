@@ -1,4 +1,3 @@
-// The rules of the game. No networking here.
 import { shuffledDeck, isAceOfSpades } from "./deck.js";
 
 // One game, going through: "waiting" -> "playing" -> "finished".
