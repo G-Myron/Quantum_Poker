@@ -8,5 +8,9 @@ export default function Home() {
     location.assign(`/room/${id}`);
   }
 
-  return <button onClick={createRoom}>Create game</button>;
+  return (
+    <>
+      <button onClick={createRoom}>Create game</button>
+    </>
+  );
 }

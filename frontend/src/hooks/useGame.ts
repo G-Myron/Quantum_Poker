@@ -33,7 +33,8 @@ export function useGame(roomId: string) {
     };
   }, [roomId]);
 
-  const draw = () => socketRef.current?.emit("draw");
+  const check = () => socketRef.current?.emit("check");
+  const restart = () => socketRef.current?.emit("restart");
 
-  return { game, problem, draw };
+  return { game, problem, check, restart };
 }

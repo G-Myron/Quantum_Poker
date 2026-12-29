@@ -1,30 +1,34 @@
-import { useRef } from "react";
-import type { GameState, Seat as SeatNumber } from "../types/game";
-import Deck from "./Deck";
-import Seat from "./Seat";
+import type { GameState } from "../types/game";
+import CardRow from "./CardRow";
 
+// Top to bottom: friend's hand, the table, your hand.
 export default function Table({ game }: { game: GameState | null }) {
   const you = game?.you ?? 0;
-  const friend: SeatNumber = you === 0 ? 1 : 0;
+  const yourCards = game?.hands[you] ?? [];
+  const friendCards = game?.hands[you === 0 ? 1 : 0] ?? [];
+  const showdown = game?.stage === "showdown";
   const playing = game?.status === "playing";
+  const yourTurn = playing && game.turn === you;
 
-  // Face-down cards all look alike, so count the friend's draws to replay their deal.
-  const friendDraws = useRef({ deck: 52, count: 0 });
-  if (game && game.deckCount < friendDraws.current.deck) {
-    const drawer = game.status === "playing" ? 1 - game.turn : game.turn;
-    friendDraws.current = {
-      deck: game.deckCount,
-      count: friendDraws.current.count + (drawer === friend ? 1 : 0),
-    };
-  }
+  // Cards are held off the table until the showdown puts them on it.
+  const placed = (cards: typeof yourCards) => (showdown ? cards : [undefined, undefined]);
+  const held = (cards: typeof yourCards) => (showdown ? [] : cards);
 
   return (
-    <div className="table">
-      <Seat key={`far-${friendDraws.current.count}`} name="Friend" side="far"
-        hand={game?.hands[friend] ?? []} active={playing && game.turn === friend} />
-      <Deck count={game?.deckCount ?? 52} />
-      <Seat name="You" side="near"
-        hand={game?.hands[you] ?? []} active={playing && game.turn === you} />
+    // A new round gets a new key, so the cards are dealt again.
+    <div key={game?.round}>
+      <p className={playing && !yourTurn ? "name active" : "name"}>Friend</p>
+      <CardRow className="hand far" label="Friend’s hand" cards={held(friendCards)} />
+
+      <div className="table">
+        <CardRow className="placed far" label="Friend’s revealed cards" cards={placed(friendCards)} />
+        <CardRow className="board" label="Table cards"
+          cards={game?.board.length ? game.board : Array(5).fill(undefined)} />
+        <CardRow className="placed near" label="Your revealed cards" cards={placed(yourCards)} />
+      </div>
+
+      <CardRow className="hand near" label="Your hand, only you can see it" cards={held(yourCards)} />
+      <p className={yourTurn ? "name active" : "name"}>Your hand</p>
     </div>
   );
 }

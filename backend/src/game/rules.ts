@@ -1,46 +1,71 @@
-import { shuffledDeck, isAceOfSpades } from "./deck.ts";
-import type { Game, PlayerId, Seat } from "../types/index.ts";
+// The rules of the game. No networking here.
+import { shuffledDeck } from "./deck.ts";
+import { NEXT_STAGE } from "./stages.ts";
+import type { Game, PlayerId } from "../types/index.ts";
 
 // One game, going through: "waiting" -> "playing" -> "finished".
 export function createGame(): Game {
   return {
     status: "waiting",
-    players: [],        // up to 2 socket ids; a player's position is their "seat"
-    deck: shuffledDeck(), // secret: never sent to the browsers
-    hands: [[], []],    // the cards each seat is holding now
-    turn: 0,            // seat that draws next
-    endReason: null,    // "ace" or "left"
+    players: [],     // up to 2 socket ids; a player's position is their "seat"
+    hands: [[], []],
+    board: [],
+    stage: "preFlop",
+    turn: 0,
+    round: 0,
+    endReason: null, // "showdown" or "left"
   };
+}
+
+// A new shuffled deck each time. Cards that aren't dealt are never used.
+function deal(game: Game): void {
+  const deck = shuffledDeck();
+  game.hands = [deck.splice(0, 2), deck.splice(0, 2)];
+  game.board = deck.splice(0, 5);
+  game.stage = "preFlop";
+  game.turn = 0;
+  game.round += 1;
+  game.status = "playing";
+  game.endReason = null;
 }
 
 export function addPlayer(game: Game, playerId: PlayerId): void {
   game.players.push(playerId);
-  if (game.players.length === 2) game.status = "playing";
+  if (game.players.length === 2) deal(game);
 }
 
-// Returns false if this player is not allowed to draw right now.
-export function drawCards(game: Game, playerId: PlayerId): boolean {
+// The current player checks. Seat 0 goes first in every stage, so the stage
+// is over once seat 1 has checked too.
+// Returns false if this player is not allowed to check right now.
+export function check(game: Game, playerId: PlayerId): boolean {
   const seat = game.players.indexOf(playerId);
   if (game.status !== "playing" || seat !== game.turn) return false;
 
-  const first = game.deck.pop();
-  const second = game.deck.pop();
-  if (first === undefined || second === undefined) return false;
-  game.hands[seat] = [first, second]; // replaces the old hand
-
-  if (game.hands[seat].some(isAceOfSpades)) {
-    game.status = "finished";
-    game.endReason = "ace";
-  } else {
-    game.turn = game.turn === 0 ? 1 : 0;
+  if (game.turn === 0) {
+    game.turn = 1;
+    return true;
   }
+
+  game.turn = 0;
+  game.stage = NEXT_STAGE[game.stage];
+  if (game.stage === "showdown") {
+    game.status = "finished";
+    game.endReason = "showdown";
+  }
+  return true;
+}
+
+// Deal again for the same two players, once a game is over.
+export function restartGame(game: Game, playerId: PlayerId): boolean {
+  if (!game.players.includes(playerId) || game.endReason !== "showdown") return false;
+  deal(game);
   return true;
 }
 
 export function removePlayer(game: Game, playerId: PlayerId): void {
   if (game.status === "waiting") {
     game.players = game.players.filter((id) => id !== playerId);
-  } else if (game.status === "playing") {
+  } else {
     game.status = "finished";
     game.endReason = "left";
   }

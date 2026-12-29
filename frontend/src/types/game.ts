@@ -7,16 +7,20 @@ export type Card = {
 
 export type Seat = 0 | 1;
 
+export type Stage = "preFlop" | "flop" | "turn" | "river" | "showdown";
+
 // null = a face-down card: the backend doesn't tell us what it is.
 export type Hand = (Card | null)[];
 
 export type GameState = {
   status: "waiting" | "playing" | "finished";
+  stage: Stage;
   turn: Seat;
-  endReason: "ace" | "left" | null;
+  endReason: "showdown" | "left" | null;
   you: Seat;
-  deckCount: number;
+  round: number;
   hands: [Hand, Hand];
+  board: Hand;
 };
 
 export type ServerToClientEvents = {
@@ -26,5 +30,6 @@ export type ServerToClientEvents = {
 
 export type ClientToServerEvents = {
   join: (roomId: string) => void;
-  draw: () => void;
+  check: () => void;
+  restart: () => void;
 };

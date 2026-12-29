@@ -1,7 +1,7 @@
-import { addPlayer, drawCards, removePlayer } from "../game/rules.ts";
+import { addPlayer, removePlayer, check, restartGame } from "../game/rules.ts";
 import { viewFor } from "../game/view.ts";
 import { getRoom } from "../store/roomStore.ts";
-import type { Game, GameServer, RoomId, Seat } from "../types/index.ts";
+import type { Game, GameServer, PlayerId, RoomId, Seat } from "../types/index.ts";
 
 // Each player gets their own view of the state.
 function broadcast(io: GameServer, game: Game): void {
@@ -29,12 +29,15 @@ export function setupSocketHandlers(io: GameServer): void {
       broadcast(io, game);
     });
 
-    socket.on("draw", () => {
+    // Both actions work the same way: apply the rule, then tell both players.
+    const play = (rule: (game: Game, playerId: PlayerId) => boolean) => {
       const roomId = socket.data.roomId;
       if (!roomId) return;
       const game = getRoom(roomId);
-      if (game && drawCards(game, socket.id)) broadcast(io, game);
-    });
+      if (game && rule(game, socket.id)) broadcast(io, game);
+    };
+    socket.on("check", () => play(check));
+    socket.on("restart", () => play(restartGame));
 
     socket.on("disconnect", () => {
       const roomId = socket.data.roomId;

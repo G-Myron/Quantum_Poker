@@ -9,7 +9,8 @@ export type ServerToClientEvents = {
 
 export type ClientToServerEvents = {
   join: (roomId: RoomId) => void;
-  draw: () => void;
+  check: () => void;
+  restart: () => void;
 };
 
 export type InterServerEvents = Record<string, never>;

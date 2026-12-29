@@ -1,13 +1,22 @@
-.card { display: grid; place-items: center; box-sizing: border-box; width: 3.6rem; height: 5.2rem; font-size: 1.4rem; background: #fbfaf6; color: #15171a; border-radius: .45rem; }
+.card { display: grid; place-items: center; box-sizing: border-box; width: 3.2rem; height: 4.6rem; font-size: 1.25rem; background: #fbfaf6; color: #15171a; border-radius: .4rem; }
 .card.red { color: #c0182b; }
 .card.back { background: repeating-linear-gradient(45deg, #8c2f3d 0 4px, #75242f 4px 8px); border: 3px solid #fbfaf6; }
-.card.stack { margin: 0 auto; box-shadow: 3px 3px 0 #d8d5cc, 6px 6px 0 #b9b6ae; }
+.card.slot { background: none; border: 2px dashed #fff4; }
 
-/* Cards travel from the deck in the middle to a hand. */
-.hand .card { animation: deal .4s ease-out backwards; }
-.hand .card:nth-child(2) { animation-delay: .15s; --dx: -2rem; }
-.hand .card:first-child { --dx: 2rem; }
-.near .card { --dy: -10.5rem; }
-.far .card { --dy: 10.5rem; }
-@keyframes deal { from { transform: translate(var(--dx), var(--dy)); } }
-@media (prefers-reduced-motion: reduce) { .hand .card { animation: none; } }
+/* Held cards fan out a little. An empty place in a hand takes no room. */
+.hand .slot { display: none; }
+.hand .card:first-child { rotate: -5deg; }
+.hand .card:last-child { rotate: 5deg; }
+.hand .slot ~ .card, .hand .card:has(~ .slot) { rotate: none; }
+
+/* Each card slides in from where it came. */
+.hand .card { animation: move .4s ease-out backwards; }
+.hand.near .card { --from: -9rem; }
+.hand.far .card { --from: 9rem; }
+.placed .card:not(.slot) { animation: move .35s ease-out; }
+.placed.near .card { --from: 7rem; }
+.placed.far .card { --from: -7rem; }
+.board .card:not(.back, .slot) { animation: flip .4s ease-out; }
+@keyframes move { from { translate: 0 var(--from); } }
+@keyframes flip { from { scale: 0 1; } }
+@media (prefers-reduced-motion: reduce) { .row .card { animation: none !important; } }

@@ -9,7 +9,7 @@ const roomId = location.pathname.match(/^\/room\/([^/]+)/)?.[1];
 export default function App() {
   return (
     <>
-      <h1>Draw the ace of spades</h1>
+      {/* <h1>Card game</h1> */}
       {roomId ? <Room roomId={roomId} /> : <Home />}
     </>
   );
