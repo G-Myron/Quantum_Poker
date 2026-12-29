@@ -1,5 +1,5 @@
-import type { Card } from "./card.js";
-import type { EndReason, GameStatus, Seat } from "./game.js";
+import type { Card } from "./card.ts";
+import type { EndReason, GameStatus, Seat } from "./game.ts";
 
 export type HiddenHand = (Card | null)[];
 

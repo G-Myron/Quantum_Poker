@@ -1,4 +1,4 @@
-import type { Game } from "./game.js";
+import type { Game } from "./game.ts";
 
 export type RoomId = string;
 

@@ -1,6 +1,6 @@
 import type { Server, Socket } from "socket.io";
-import type { RoomId } from "./room.js";
-import type { GameView } from "./view.js";
+import type { RoomId } from "./room.ts";
+import type { GameView } from "./view.ts";
 
 export type ServerToClientEvents = {
   state: (state: GameView) => void;
