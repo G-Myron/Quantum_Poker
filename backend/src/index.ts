@@ -11,9 +11,9 @@ const io = new Server(server);
 setupSocketHandlers(io);
 
 // Production: serve the built React app from this same server. (In development, Vite serves it)
-const clientDist = fileURLToPath(new URL("../../client/dist", import.meta.url));
-app.use(express.static(clientDist));
-app.get("/room/:id", (_req, res) => res.sendFile("index.html", { root: clientDist }));
+const frontendDist = fileURLToPath(new URL("../../frontend/dist", import.meta.url));
+app.use(express.static(frontendDist));
+app.get("/room/:id", (_req, res) => res.sendFile("index.html", { root: frontendDist }));
 
 
 // Routers

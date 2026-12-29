@@ -1,5 +1,5 @@
 {
-  "name": "card-game-client",
+  "name": "card-game-frontend",
   "private": true,
   "type": "module",
   "scripts": {

@@ -6,7 +6,7 @@ type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 // All the socket code is here. Components only get data and actions.
 export function useGame(roomId: string) {
-  const [game, setGame] = useState<GameState | null>(null); // latest state from the server
+  const [game, setGame] = useState<GameState | null>(null); // latest state from the backend
   const [problem, setProblem] = useState("");
   const socketRef = useRef<GameSocket | null>(null); // a ref: changing it must not re-render
 

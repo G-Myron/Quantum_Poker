@@ -1,7 +1,7 @@
 import type { Game, GameView, HiddenHand, Seat } from "../types/index.ts";
 
 // What ONE player may see. The opponent's cards become null here,
-// on the server, so they never reach that player's browser.
+// on the backend, so they never reach that player's browser.
 
 function hiddenHand(cards: GameView["hands"][number], viewerSeat: Seat, ownerSeat: Seat): HiddenHand {
   return ownerSeat === viewerSeat ? cards : cards.map(() => null);
