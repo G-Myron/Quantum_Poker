@@ -5,9 +5,10 @@ import { Server } from "socket.io";
 import { setupSocketHandlers } from "./sockets/index.ts";
 import roomsRouter from "./routes/rooms.routes.ts";
 import { ensureSession } from "./auth/session.ts";
+import { DEFAULT_PORT, TRUST_PROXY_HOPS } from "./constants/constants.ts";
 
 const app = express();
-app.set("trust proxy", 1); // Trust the platform's reverse proxy (HTTPS is terminated there)
+app.set("trust proxy", TRUST_PROXY_HOPS); // Trust the platform's reverse proxy (HTTPS is terminated there)
 const server = createServer(app); // HTTP and WebSockets share this server
 const io = new Server(server);
 setupSocketHandlers(io);
@@ -25,5 +26,5 @@ app.post("/api/session", (_req, res) => res.status(204).end());
 // Routers
 app.use("/api/rooms", roomsRouter);
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || DEFAULT_PORT;
 server.listen(PORT, () => console.log(`Server on http://localhost:${PORT}`));

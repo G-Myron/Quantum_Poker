@@ -1,11 +1,9 @@
-import { getSession, parseCookies, SESSION_COOKIE } from "../auth/session.ts";
+import { getSession, parseCookies } from "../auth/session.ts";
+import { LEAVE_GRACE_MS, SESSION_COOKIE } from "../constants/constants.ts";
 import { addPlayer, removePlayer, check, restartGame } from "../game/rules.ts";
 import { viewFor } from "../game/view.ts";
 import { getRoom } from "../store/roomStore.ts";
 import type { Game, GameServer, PlayerId, RoomId, Seat } from "../types/index.ts";
-
-// How long a disconnected player keeps their seat before the game treats them as gone.
-const LEAVE_GRACE_MS = 30_000;
 
 // Each player gets their own view of the state.
 function broadcast(io: GameServer, game: Game): void {

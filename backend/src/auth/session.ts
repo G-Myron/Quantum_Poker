@@ -1,12 +1,11 @@
 import { createHash, randomBytes, randomUUID } from "crypto";
 import type { NextFunction, Request, Response } from "express";
+import { SESSION_COOKIE, SESSION_TOKEN_BYTES } from "../constants/constants.ts";
 import type { PlayerId } from "../types/index.ts";
 
 export type Session = {
   playerId: PlayerId;
 };
-
-export const SESSION_COOKIE = "qp_session";
 
 // Only a hash of the cookie token is stored, so the raw secret never lives in memory.
 const sessions = new Map<string, Session>();
@@ -15,7 +14,7 @@ const hashToken = (token: string): string =>
   createHash("sha256").update(token).digest("hex");
 
 export function createSession(): { token: string; session: Session } {
-  const token = randomBytes(32).toString("base64url");
+  const token = randomBytes(SESSION_TOKEN_BYTES).toString("base64url");
   const session: Session = { playerId: randomUUID() };
   sessions.set(hashToken(token), session);
   return { token, session };
