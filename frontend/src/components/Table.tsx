@@ -1,4 +1,4 @@
-import type { GameState } from "../types/game";
+import { GameStatus, Stage, type GameState } from "../types/game";
 import CardRow from "./CardRow";
 
 // Top to bottom: friend's hand, the table, your hand.
@@ -6,8 +6,8 @@ export default function Table({ game }: { game: GameState | null }) {
   const you = game?.you ?? 0;
   const yourCards = game?.hands[you] ?? [];
   const friendCards = game?.hands[you === 0 ? 1 : 0] ?? [];
-  const showdown = game?.stage === "showdown";
-  const playing = game?.status === "playing";
+  const showdown = game?.stage === Stage.Showdown;
+  const playing = game?.status === GameStatus.Playing;
   const yourTurn = playing && game.turn === you;
 
   // Cards are held off the table until the showdown puts them on it.

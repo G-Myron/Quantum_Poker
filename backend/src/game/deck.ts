@@ -1,8 +1,9 @@
 import { randomInt } from "crypto";
-import type { Card, Rank, Suit } from "../types/index.ts";
+import { Rank, Suit } from "../types/index.ts";
+import type { Card } from "../types/index.ts";
 
-const RANKS: readonly Rank[] = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-const SUITS: readonly Suit[] = ["♠", "♥", "♦", "♣"];
+const RANKS: readonly Rank[] = Object.values(Rank);
+const SUITS: readonly Suit[] = Object.values(Suit);
 
 // Create a deck of 52 cards and shuffle it (Fisher–Yates shuffle).
 export function shuffledDeck(): Card[] {
@@ -18,4 +19,5 @@ export function shuffledDeck(): Card[] {
   return deck;
 }
 
-export const isAceOfSpades = (card: Card): boolean => card.rank === "A" && card.suit === "♠";
+export const isAceOfSpades = (card: Card): boolean =>
+  card.rank === Rank.Ace && card.suit === Suit.Spades;

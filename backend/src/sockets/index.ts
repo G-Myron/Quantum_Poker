@@ -3,6 +3,7 @@ import { LEAVE_GRACE_MS, SESSION_COOKIE } from "../constants/constants.ts";
 import { addPlayer, removePlayer, check, restartGame } from "../game/rules.ts";
 import { viewFor } from "../game/view.ts";
 import { getRoom } from "../store/roomStore.ts";
+import { GameStatus } from "../types/index.ts";
 import type { Game, GameServer, PlayerId, RoomId, Seat } from "../types/index.ts";
 
 // Each player gets their own view of the state.
@@ -53,10 +54,10 @@ export function setupSocketHandlers(io: GameServer): void {
 
       const isMember = game.players.includes(playerId);
       if (!isMember) {
-        if (game.status === "playing" || game.players.length >= 2) {
+        if (game.status === GameStatus.Playing || game.players.length >= 2) {
           return socket.emit("problem", "This game is full.");
         }
-        if (game.status === "finished") {
+        if (game.status === GameStatus.Finished) {
           return socket.emit("problem", "This game is over.");
         }
       }

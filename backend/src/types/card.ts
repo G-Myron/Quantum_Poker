@@ -1,5 +1,27 @@
-export type Rank = "A" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K";
-export type Suit = "♠" | "♥" | "♦" | "♣";
+export const Rank = {
+  Ace: "A",
+  Two: "2",
+  Three: "3",
+  Four: "4",
+  Five: "5",
+  Six: "6",
+  Seven: "7",
+  Eight: "8",
+  Nine: "9",
+  Ten: "10",
+  Jack: "J",
+  Queen: "Q",
+  King: "K",
+} as const;
+export type Rank = (typeof Rank)[keyof typeof Rank];
+
+export const Suit = {
+  Spades: "♠",
+  Hearts: "♥",
+  Diamonds: "♦",
+  Clubs: "♣",
+} as const;
+export type Suit = (typeof Suit)[keyof typeof Suit];
 
 export type Card = {
   rank: Rank;

@@ -1,10 +1,26 @@
 import type { Card } from "./card.ts";
 
-export type GameStatus = "waiting" | "playing" | "finished";
+export const GameStatus = {
+  Waiting: "waiting",
+  Playing: "playing",
+  Finished: "finished",
+} as const;
+export type GameStatus = (typeof GameStatus)[keyof typeof GameStatus];
 
-export type Stage = "preFlop" | "flop" | "turn" | "river" | "showdown";
+export const Stage = {
+  PreFlop: "preFlop",
+  Flop: "flop",
+  Turn: "turn",
+  River: "river",
+  Showdown: "showdown",
+} as const;
+export type Stage = (typeof Stage)[keyof typeof Stage];
 
-export type EndReason = "showdown" | "left" | null;
+export const EndReason = {
+  Showdown: "showdown",
+  Left: "left",
+} as const;
+export type EndReason = (typeof EndReason)[keyof typeof EndReason] | null;
 
 export type Seat = 0 | 1;
 
