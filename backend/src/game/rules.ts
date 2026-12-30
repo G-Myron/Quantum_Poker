@@ -7,7 +7,7 @@ import type { Game, PlayerId } from "../types/index.ts";
 export function createGame(): Game {
   return {
     status: "waiting",
-    players: [],     // up to 2 socket ids; a player's position is their "seat"
+    players: [],     // up to 2 player ids; a player's position is their "seat"
     hands: [[], []],
     board: [],
     stage: "preFlop",
@@ -30,6 +30,7 @@ function deal(game: Game): void {
 }
 
 export function addPlayer(game: Game, playerId: PlayerId): void {
+  if (game.players.includes(playerId)) return;
   game.players.push(playerId);
   if (game.players.length === 2) deal(game);
 }
@@ -63,6 +64,7 @@ export function restartGame(game: Game, playerId: PlayerId): boolean {
 }
 
 export function removePlayer(game: Game, playerId: PlayerId): void {
+  if (!game.players.includes(playerId)) return;
   if (game.status === "waiting") {
     game.players = game.players.filter((id) => id !== playerId);
   } else {

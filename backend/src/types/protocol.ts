@@ -1,4 +1,5 @@
 import type { Server, Socket } from "socket.io";
+import type { PlayerId } from "./game.ts";
 import type { RoomId } from "./room.ts";
 import type { GameView } from "./view.ts";
 
@@ -16,6 +17,7 @@ export type ClientToServerEvents = {
 export type InterServerEvents = Record<string, never>;
 
 export type SocketData = {
+  playerId?: PlayerId;
   roomId?: RoomId;
 };
 
