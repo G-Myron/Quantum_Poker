@@ -6,15 +6,6 @@ import { getRoom } from "../store/roomStore.ts";
 import { GameStatus } from "../types/index.ts";
 import type { Game, GameServer, PlayerId, RoomId, Seat } from "../types/index.ts";
 
-// Each player gets their own view of the state.
-function broadcast(io: GameServer, game: Game): void {
-  game.players.forEach((playerId, index) => {
-    const seat = index as Seat;
-    io.to(playerRoom(playerId)).emit("state", viewFor(game, seat));
-  });
-}
-
-const playerRoom = (playerId: PlayerId): string => `player:${playerId}`;
 const sessionKey = (roomId: RoomId, playerId: PlayerId): string => `${roomId}:${playerId}`;
 
 export function setupSocketHandlers(io: GameServer): void {
@@ -31,15 +22,25 @@ export function setupSocketHandlers(io: GameServer): void {
   const activeSockets = new Map<string, Set<string>>();
   const leaveTimers = new Map<string, NodeJS.Timeout>();
 
+  // Send each room's state only to tabs that joined that room.
+  const broadcast = (roomId: RoomId, game: Game): void => {
+    game.players.forEach((playerId, index) => {
+      const sockets = activeSockets.get(sessionKey(roomId, playerId));
+      if (!sockets) return;
+
+      const state = viewFor(game, index as Seat);
+      for (const socketId of sockets) {
+        io.to(socketId).emit("state", state);
+      }
+    });
+  };
+
   io.on("connection", (socket) => {
     const playerId = socket.data.playerId;
     if (!playerId) {
       socket.disconnect(true);
       return;
     }
-
-    // All tabs of the same player receive the same state.
-    socket.join(playerRoom(playerId));
 
     socket.on("join", (roomId: RoomId) => {
       if (socket.data.roomId) return; // already in a room
@@ -76,7 +77,7 @@ export function setupSocketHandlers(io: GameServer): void {
       activeSockets.set(key, sockets);
 
       addPlayer(game, playerId);
-      broadcast(io, game);
+      broadcast(roomId, game);
     });
 
     // Both actions work the same way: apply the rule, then tell both players.
@@ -84,7 +85,7 @@ export function setupSocketHandlers(io: GameServer): void {
       const roomId = socket.data.roomId;
       if (!roomId) return;
       const game = getRoom(roomId);
-      if (game && rule(game, playerId)) broadcast(io, game);
+      if (game && rule(game, playerId)) broadcast(roomId, game);
     };
     socket.on("check", () => play(check));
     socket.on("restart", () => play(restartGame));
@@ -111,7 +112,7 @@ export function setupSocketHandlers(io: GameServer): void {
         const game = getRoom(roomId);
         if (!game) return;
         removePlayer(game, playerId);
-        broadcast(io, game);
+        broadcast(roomId, game);
       }, LEAVE_GRACE_MS);
       timer.unref();
       leaveTimers.set(key, timer);
